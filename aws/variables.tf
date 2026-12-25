@@ -32,6 +32,7 @@ variable "open_ports" {
     ssh       = { protocol = "tcp", port = "22" }
     http      = { protocol = "tcp", port = "80" } # certbot HTTP-01 for the dddns API cert
     dns       = { protocol = "udp", port = "53" }
+    dns_tcp   = { protocol = "tcp", port = "53" }
     dddns_api = { protocol = "tcp", port = "53535" }
   }
 }
