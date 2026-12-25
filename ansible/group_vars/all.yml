@@ -1,0 +1,8 @@
+# Login users on every cloud host. Both key-only with passwordless sudo.
+login_users:
+  - name: dominik          # personal
+    key: "{{ lookup('file', '~/.ssh/dominik.pub') }}"
+    private_key: ~/.ssh/dominik
+  - name: ansible          # automation
+    key: "{{ lookup('file', '~/.ssh/ansible.pub') }}"
+    private_key: ~/.ssh/ansible

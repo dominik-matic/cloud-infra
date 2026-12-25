@@ -1,0 +1,6 @@
+# Managed by cloud-infra/ansible/bootstrap.yml
+# sshd keeps the first value it reads, so this 10- file wins over later drop-ins.
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitRootLogin no
+AllowUsers {{ login_users | map(attribute='name') | join(' ') }}
