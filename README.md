@@ -1,11 +1,11 @@
 # cloud-infra
 
 Terraform for my cloud machines. Each provider is its own root module with its own
-local state, so applying one can never touch the other.
+local state.
 
 | Dir        | What                                                                 |
 |------------|----------------------------------------------------------------------|
-| `aws/`     | EC2 instance + VPC + security group + EIP. Hosts dddns (authoritative DNS for dominikmatic.com). Not part of the tailnet. |
+| `aws/`     | EC2 instance + VPC + security group + EIP. Hosts dddns (authoritative DNS for dominikmatic.com).|
 | `hetzner/` | Cloud server + primary IPv4 + firewall. Headscale server, k3s control plane and public ingress. |
 
 This repo creates the machines, their public surface (IPs, firewall rules) and their
@@ -28,9 +28,9 @@ cd hetzner && terraform init && terraform plan
 
 Applies are run manually and locally; there is no CI.
 
-**State is committed to git.** After every `apply`, commit the updated `terraform.tfstate`.
-Nothing secret is stored in it (tokens come from the environment, only public SSH keys
-are in the config). Keep it that way: no `tls_private_key`, passwords, etc.
+**State is committed to git.** Usually you'd want this in an S3 bucket with a lock or something, but I'm the only guy managing this so I don't want to overengineer here. After every `apply`, commit the updated `terraform.tfstate`.
+Obviously nothing secret is stored in it; tokens come from the environment, only public SSH keys
+are in the config.
 
 ## Host access (both boxes, same setup)
 
@@ -49,12 +49,10 @@ Both run Debian 13 (trixie).
 ```sh
 cd ansible
 ansible-galaxy collection install -r requirements.yml
-# after `terraform apply`, put the IP in inventory.yml, then:
 ansible-playbook bootstrap.yml --limit hetzner
 ansible-playbook bootstrap.yml --limit aws
 ```
 
-The playbook checks that both users can log in and sudo before it hardens sshd.
 To re-run it later: `-e bootstrap_user=dominik`.
 
 ## Notes
