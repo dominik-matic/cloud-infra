@@ -55,6 +55,8 @@ ansible-playbook bootstrap.yml --limit aws
 
 To re-run it later: `-e bootstrap_user=dominik`.
 
+Hosts with `swap_size` set in `inventory.yml` get a swap file.
+
 ## Notes
 
 - AWS AMI changes are ignored (`lifecycle.ignore_changes = [ami]`); taint the instance to

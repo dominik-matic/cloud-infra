@@ -15,6 +15,40 @@
     ansible_ssh_private_key_file: ~/.ssh/dominik
 
   tasks:
+    - name: Swap file
+      when: swap_size is defined
+      block:
+        - name: Create swap file
+          ansible.builtin.command: fallocate -l {{ swap_size }} /swapfile
+          args:
+            creates: /swapfile
+          register: swapfile
+
+        - name: Swap file permissions
+          ansible.builtin.file:
+            path: /swapfile
+            mode: "0600"
+          ignore_errors: "{{ ansible_check_mode }}"
+
+        - name: Format swap file
+          ansible.builtin.command: mkswap /swapfile
+          when: swapfile.changed
+
+        - name: Enable swap on boot
+          ansible.builtin.lineinfile:
+            path: /etc/fstab
+            line: /swapfile none swap sw 0 0
+
+        - name: Active swap
+          ansible.builtin.command: cat /proc/swaps
+          register: active_swap
+          changed_when: false
+          check_mode: false
+
+        - name: Enable swap
+          ansible.builtin.command: swapon /swapfile
+          when: "'/swapfile' not in active_swap.stdout"
+
     - name: Install sudo (missing on minimal Debian images)
       ansible.builtin.apt:
         name: sudo

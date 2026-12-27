@@ -3,6 +3,7 @@ all:
     aws:
       ansible_host: 3.73.187.39
       bootstrap_user: admin
+      swap_size: 1G
     hetzner:
       ansible_host: 78.18.42.56
       bootstrap_user: root
